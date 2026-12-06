@@ -316,7 +316,7 @@
     <div class="header-top">
       <div>
         <div class="brand">🎯 利布斯商會・一番賞門市地圖 × 社團買賣情報</div>
-        <div class="sub-time">資料更新：2026-12-07 00:17（縣市/區複選・定位由近到遠・全類型篩選）</div>
+        <div class="sub-time">資料更新：2026-12-07 01:19（縣市/區複選・定位由近到遠・全類型篩選）</div>
       </div>
       <div class="nav-tabs">
         <button class="tab-btn active" id="tab-stores" onclick="switchMainTab('stores')">🗺️ 門市列表與地圖</button>
@@ -337,6 +337,9 @@
             <div class="filter-row">
               <button class="chip" id="btn-region-toggle" onclick="toggleRegionPanel()">📍 地區複選：全部地區 ▾</button>
               <button class="chip" id="btn-geo-sort" onclick="locateAndSort()">📡 依目前位置排序遠近</button>
+              <select id="store-sort" onchange="onStoreSortChanged()" aria-label="門市排序方式">
+                <option value="default">預設排序</option><option value="qty">抽數由低到高</option>
+              </select>
               <select id="store-ip" onchange="onIpChanged()"><option value="all">全部一番賞類型</option></select>
               <select id="store-period" onchange="renderStores()"><option value="all">全部檔期 / 版本</option></select>
               <select id="store-status" onchange="renderStores()">
@@ -640,6 +643,16 @@
       );
     }
 
+    function onStoreSortChanged() {
+      if (document.getElementById('store-sort').value === 'qty' && state.sortByDist) {
+        state.sortByDist = false;
+        const btn = document.getElementById('btn-geo-sort');
+        btn.textContent = '📡 依目前位置排序遠近';
+        btn.classList.remove('geo-active');
+      }
+      renderStores();
+    }
+
     function initMap() {
       if (state.map || typeof L === 'undefined') return;
       state.tileLayers = {
@@ -773,6 +786,7 @@
       const stFilter = document.getElementById('store-status').value;
       const selectedIp = document.getElementById('store-ip').value;
       const selectedPeriod = document.getElementById('store-period').value;
+      const sortByQty = document.getElementById('store-sort').value === 'qty';
 
       state.filteredStores = [];
       ALL_STORES.forEach(s => {
@@ -802,10 +816,13 @@
 
       if (state.sortByDist && state.userLoc) {
         state.filteredStores.sort((a, b) => (a._distKm ?? 99999) - (b._distKm ?? 99999));
+      } else if (sortByQty) {
+        const lowestQty = store => Math.min(...(store._view.items || []).map(item => item.qty).filter(qty => Number.isFinite(qty) && qty > 0), Infinity);
+        state.filteredStores.sort((a, b) => lowestQty(a) - lowestQty(b) || a.name.localeCompare(b.name, 'zh-Hant'));
       }
 
       document.getElementById('store-stats').textContent =
-        `符合 ${state.filteredStores.length} 家門市${state.sortByDist ? '（已依目前位置由近到遠排序）' : ''}｜共 ${AVAILABLE_IPS.length} 種一番賞類型`;
+        `符合 ${state.filteredStores.length} 家門市${state.sortByDist ? '（已依目前位置由近到遠排序）' : sortByQty ? '（依符合條件的最低抽數排序）' : ''}｜共 ${AVAILABLE_IPS.length} 種一番賞類型`;
 
       const box = document.getElementById('store-list');
       if (!state.filteredStores.length) {
