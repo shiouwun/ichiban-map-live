@@ -127,11 +127,13 @@
     .sort-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .filter-launch { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; padding: 10px 16px; }
     .filter-summary { color: var(--muted); font-size: .88rem; min-width: 0; }
-    .filter-dialog { width: min(600px, calc(100vw - 28px)); max-height: min(84vh, 760px); padding: 0; border: 1px solid var(--border); border-radius: 22px; color: var(--text); background: var(--panel); box-shadow: 0 24px 80px #17211838; }
+    .filter-dialog { display: none; grid-template-rows: auto minmax(0, 1fr) auto; width: min(600px, calc(100vw - 28px)); max-height: min(84vh, 760px); overflow: hidden; margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 22px; color: var(--text); background: var(--panel); box-shadow: 0 24px 80px #17211838; }
+    .filter-dialog[open] { display: grid; }
     .filter-dialog::backdrop { background: #17211880; backdrop-filter: blur(3px); }
     .dialog-head, .dialog-foot { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); }
     .dialog-foot { border: 0; border-top: 1px solid var(--border); justify-content: flex-end; }
-    .dialog-body { padding: 18px 20px; overflow: auto; display: grid; gap: 16px; }
+    .dialog-body { min-height: 0; padding: 18px 20px; overflow: auto; overscroll-behavior: contain; display: grid; gap: 16px; }
+    .dialog-foot { position: sticky; bottom: 0; background: #fbfdfb; }
     .dialog-close { border: 0; background: transparent; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
     .chip {
       background: var(--card);
@@ -336,7 +338,7 @@
     <div class="header-top">
       <div>
         <div class="brand">🎯 利布斯商會・一番賞門市地圖 × 社團買賣情報</div>
-        <div class="sub-time">資料更新：2026-12-07 21:12（縣市/區複選・定位由近到遠・全類型篩選）</div>
+        <div class="sub-time">資料更新：2026-12-07 21:14（縣市/區複選・定位由近到遠・全類型篩選）</div>
       </div>
       <div class="nav-tabs">
         <button class="tab-btn active" id="tab-stores" onclick="switchMainTab('stores')">🗺️ 門市列表與地圖</button>
