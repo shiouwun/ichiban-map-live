@@ -252,9 +252,9 @@
     .dist-badge {
       font-size: 0.76rem;
       font-weight: 700;
-      color: #38bdf8;
-      background: rgba(56,189,248,0.14);
-      border: 1px solid rgba(56,189,248,0.35);
+      color: #075985;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
       padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
@@ -278,7 +278,7 @@
     }
     .item-tag.low { background: #fffbeb; border-color: #f59e0b; color: #854d0e; }
 
-    .meta { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+    .meta { font-size: 0.84rem; color: #4b5563; line-height: 1.45; }
     .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
     .btn {
       display: inline-flex;
@@ -847,7 +847,7 @@
               ${tagsHtml}
               <div class="meta">
                 📍 ${esc(s.full_address)}
-                ${s.phone ? `<br/>📞 <a href="tel:${esc(s.phone)}" style="color:#93c5fd;text-decoration:none;">${esc(s.phone)}</a>` : ''}
+                ${s.phone ? `<br/>📞 <a href="tel:${esc(s.phone)}" style="color:#1d4ed8;text-decoration:none;font-weight:600;">${esc(s.phone)}</a>` : ''}
               </div>
               <div class="card-actions">
                 <a class="btn btn-nav" href="${esc(s.google_nav_url)}" target="_blank" rel="noopener">🧭 規劃導航路線</a>
