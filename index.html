@@ -120,7 +120,7 @@
       flex-wrap: wrap;
     }
     .brand { font-size: 1.02rem; font-weight: 700; }
-    .sub-time { font-size: 0.76rem; color: var(--muted); }
+    .sub-time { font-size: 0.72rem; color: var(--muted); }
     .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
       background: var(--card);
@@ -233,19 +233,19 @@
       flex-direction: column;
       gap: 8px;
     }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .card-title { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dist-badge {
       font-size: 0.76rem;
       font-weight: 700;
       color: #075985;
       background: #e0f2fe;
       border: 1px solid #7dd3fc;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
     }
-    .status-pill { font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+    .status-pill { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
     .st-available { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .st-low { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .st-empty, .st-closed, .st-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
@@ -253,16 +253,16 @@
     .type-sell { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
     .type-buy { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
 
-    .item-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .item-tags { display: flex; flex-direction: column; gap: 5px; }
     .item-tag {
-      font-size: 1rem;
-      padding: 4px 10px;
-      line-height: 1.35;
+      display: flex; align-items: flex-start; gap: 6px; width: 100%; font-size: 0.92rem; padding: 5px 8px; line-height: 1.35; overflow: hidden;
       border-radius: 8px;
       background: #f1f5f9;
       border: 1px solid var(--border);
       color: #334155;
     }
+    .item-toggle { flex: 1; min-width: 0; background: transparent; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-toggle.is-expanded { white-space: normal; word-break: break-word; }
     .item-tag.low { background: #fffbeb; border-color: #f59e0b; color: #854d0e; }
 
     .meta { font-size: 0.84rem; color: #4b5563; line-height: 1.45; }
@@ -270,8 +270,8 @@
     .favorite-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .favorite-toggle { min-height:44px; padding:9px 14px; border:1px solid #d8e2dc; border-radius:12px; background:#fff; color:#315243; font-weight:700; cursor:pointer; }
     .favorite-toggle.active, .favorite-button.is-favorite { background:#fff5cf; border-color:#e8bd45; color:#755400; }
-    .favorite-button { min-height:44px; font-size:.9rem; }
-    .item-favorite { margin:2px; }
+    .favorite-button { width:30px; height:30px; min-width:30px; min-height:30px; padding:0; font-size:1.05rem; line-height:1; border-radius:8px; flex-shrink:0; }
+    .item-favorite { margin:0; }
     #favorites-alert { color:#982908; font-weight:600; }
     .favorite-empty { padding:16px; }
     .btn {
@@ -503,6 +503,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
     #sec-stores button, button.favorite-button, button.chip, button.tab-btn, button.dialog-close, button.auth-btn { min-width:44px; min-height:44px; }
+    #sec-stores button.favorite-button { width:30px; height:30px; min-width:30px; min-height:30px; }
   </style>
 </head>
 <body>
@@ -521,7 +522,7 @@ body:has(dialog[open]) { overflow: hidden; }
     <div class="header-top">
       <div>
         <div class="brand">利布斯商會・一番賞門市地圖</div>
-        <div class="sub-time">資料更新：2026-12-20 14:07</div>
+        <div class="sub-time">資料更新：2026-12-20 14:27</div>
       </div>
       <div class="nav-tabs">
         <button class="tab-btn active" id="tab-stores" onclick="switchMainTab('stores')">門市地圖</button>
@@ -1143,12 +1144,19 @@ function mountFavorites(filters, render) {
     const label = it ? [s.display_name, it.ip, it.period] : [s.channel, s.display_name];
     return '<button type="button" class="btn favorite-button' + (it ? ' item-favorite' : '') +
       (active ? ' is-favorite' : '') + '" aria-pressed="' + active + '" title="' + esc(label.join(' ')) +
-      '" data-favorite="' + esc(key) + '">' + (active ? '★ 已收藏' : '☆ 收藏') + (it ? '品項' : '門市') + '</button>';
+      '" aria-label="' + (active ? '取消收藏' : '收藏') + (it ? '品項' : '門市') + ' ' + esc(label.join(' ')) + '" data-favorite="' + esc(key) + '">' + (active ? '★' : '☆') + '</button>';
   };
   return favorites;
 }
 
     const favorites = mountFavorites(storeFilters, renderStores);
+    document.getElementById('store-list').addEventListener('click', event => {
+      if (event.target.closest('button[data-favorite]')) return;
+      const toggle = event.target.closest('[data-item-toggle]');
+      if (!toggle) return;
+      const expanded = toggle.classList.toggle('is-expanded');
+      toggle.setAttribute('aria-expanded', String(expanded));
+    });
     let state = {
       fbDays: 2,
       fbType: 'all',
@@ -1288,17 +1296,16 @@ function mountFavorites(filters, render) {
       } else {
         box.innerHTML = state.filteredStores.map((s, idx) => {
           const tagsHtml = s._view.items.length
-            ? `<div class="item-tags">${s._view.items.map(it => `<span class="item-tag ${it.qty < 4 ? 'low' : ''}">（${it.qty}抽）${esc(it.period)} <small>IP：${esc(it.ip || '未知')}</small> ${favorites.button(s, it)}</span>`).join('')}</div>`
+            ? `<div class="item-tags">${s._view.items.map(it => `<span class="item-tag ${it.qty < 4 ? 'low' : ''}">${favorites.button(s, it)}<button type="button" class="item-toggle" data-item-toggle aria-expanded="false">（${it.qty}抽）${esc(it.period)} <small class="item-ip">IP：${esc(it.ip || '未知')}</small></button></span>`).join('')}</div>`
             : '';
           const distHtml = s._distKm != null ? `<span class="dist-badge">📏 ${formatDist(s._distKm)}</span>` : (s.coord_source === 'district' ? '<span>區域估點</span>' : '');
           return `
             <div class="card">
               <div class="card-header">
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="channel-badge ${s.channel === '全家' ? 'family' : ''}">${esc(s.channel)}</span><div class="card-title">${esc(s.display_name)}</div></div>
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;align-items:center;flex:1;min-width:0;">${favorites.button(s)}<span class="channel-badge ${s.channel === '全家' ? 'family' : ''}">${esc(s.channel)}</span><div class="card-title">${esc(s.display_name)}</div></div>
+                <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
                   ${distHtml}
                   <span class="status-pill st-${esc(s._view.status)}">${esc(s._view.statusText)}</span>
-                  ${favorites.button(s)}
                 </div>
               </div>
               ${tagsHtml}
