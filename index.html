@@ -462,7 +462,22 @@ body:has(dialog[open]) { overflow: hidden; }
   border: 1px solid var(--border);
   border-radius: 10px;
 }
-#store-list .card-header { flex-wrap: wrap; }
+#store-list .card-header { flex-direction: column; align-items: stretch; }
+.store-name-row, .store-badges { display: flex; align-items: center; gap: 6px; }
+.store-badges { flex-wrap: wrap; }
+.store-name-row .card-title {
+  flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere;
+  overflow: visible; text-overflow: clip;
+}
+.store-copy {
+  display: grid; place-items: center; flex: 0 0 36px; height: 36px;
+  padding: 0; border: 0; border-radius: 10px; cursor: pointer;
+  background: #edf5f0; color: #246044;
+}
+.store-copy:active { background: #d5ebdd; }
+.store-copy svg > path, .store-copy[data-result] g { display: none; }
+.store-copy[data-result="success"] .success { display: inline; color: #08743b; }
+.store-copy[data-result="error"] .error { display: inline; color: #b42318; }
 #store-list .item-tag { overflow-wrap: anywhere; }
 #geocode-stats:empty { display: none; }
 @media (min-width: 901px) {
@@ -694,6 +709,80 @@ function distanceKm(origin, store) {
 function formatDist(km) {
   if (km == null) return '';
   return '直線約 ' + (km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km');
+}
+
+function getStoreCopyName(name, chain) {
+  const original = String(name ?? '').trim();
+  const family = /^(全家|FamilyMart)/i;
+  const isFamily = family.test(chain) || family.test(original);
+  const bare = original.replace(/^(?:7-ELEVEN|7-11|全家|FamilyMart)\s*/i, '');
+  return bare.replace(isFamily ? /(?:門市|店)$/ : /門市$/, '').trim() || original;
+}
+
+async function writeStoreName(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // 部分 WebView 沒有 Clipboard API，或會拒絕寫入。
+    const previous = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.append(field);
+    try {
+      field.focus({preventScroll: true});
+      field.select();
+      field.setSelectionRange(0, text.length);
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      previous?.focus({preventScroll: true});
+    }
+  }
+}
+
+async function copyStoreName(event) {
+  event.stopPropagation();
+  const button = event.currentTarget;
+  const header = button.closest('.card-header');
+  const text = getStoreCopyName(header.querySelector('.card-title').textContent,
+    header.querySelector('.channel-badge').textContent);
+  const ok = await writeStoreName(text);
+  clearTimeout(button.resetTimer);
+  button.dataset.result = ok ? 'success' : 'error';
+  button.title = ok ? '已複製' : '複製失敗';
+  button.resetTimer = setTimeout(() => {
+    delete button.dataset.result;
+    button.title = button.getAttribute('aria-label');
+  }, 1500);
+}
+
+function storeCardHeader(s) {
+  const distance = s._distKm != null
+    ? `<span class="dist-badge">📏 ${formatDist(s._distKm)}</span>`
+    : (s.coord_source === 'district' ? '<span>區域估點</span>' : '');
+  return `<div class="card-header">
+    <div class="store-name-row">
+      ${favorites.button(s)}
+      <div class="card-title">${esc(s.display_name)}</div>
+      <button type="button" class="store-copy" aria-label="複製店名搜尋詞" title="複製店名搜尋詞" onclick="copyStoreName(event)">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <g><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></g>
+          <path class="success" d="m4 12 5 5L20 6"/>
+          <path class="error" d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="store-badges">
+      <span class="channel-badge ${s.channel === '全家' ? 'family' : ''}">${esc(s.channel)}</span>
+      ${distance}
+      <span class="status-pill st-${esc(s._view.status)}">${esc(s._view.statusText)}</span>
+    </div>
+  </div>`;
 }
 
 function createStoreFilters(onChange) {
@@ -1298,16 +1387,9 @@ function mountFavorites(filters, render) {
           const tagsHtml = s._view.items.length
             ? `<div class="item-tags">${s._view.items.map(it => `<span class="item-tag ${it.qty < 4 ? 'low' : ''}">${favorites.button(s, it)}<button type="button" class="item-toggle" data-item-toggle aria-expanded="false">（${it.qty}抽）${esc(it.period)} <small class="item-ip">IP：${esc(it.ip || '未知')}</small></button></span>`).join('')}</div>`
             : '';
-          const distHtml = s._distKm != null ? `<span class="dist-badge">📏 ${formatDist(s._distKm)}</span>` : (s.coord_source === 'district' ? '<span>區域估點</span>' : '');
           return `
             <div class="card">
-              <div class="card-header">
-                <div style="display:flex;gap:6px;align-items:center;flex:1;min-width:0;">${favorites.button(s)}<span class="channel-badge ${s.channel === '全家' ? 'family' : ''}">${esc(s.channel)}</span><div class="card-title">${esc(s.display_name)}</div></div>
-                <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
-                  ${distHtml}
-                  <span class="status-pill st-${esc(s._view.status)}">${esc(s._view.statusText)}</span>
-                </div>
-              </div>
+              ${storeCardHeader(s)}
               ${tagsHtml}
               <div class="meta">
                 📍 ${esc(s.full_address)}
